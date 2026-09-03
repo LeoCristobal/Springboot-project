@@ -33,10 +33,6 @@ public class TokenService {
         tokenRepo.save(token);
     }
 
-    /**
-     * Validates an incoming raw JWT refresh token against stored hashes
-     * (i.e. checks it hasn't been revoked/replaced, independent of JWT signature checks).
-     */
     public Token validateRefreshToken(String rawJwtRefreshToken) {
         String hashed = hash(rawJwtRefreshToken);
 
@@ -58,7 +54,7 @@ public class TokenService {
         tokenRepo.save(token);
     }
 
-    private String hash(String rawToken) {
+    public String hash(String rawToken) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hashedBytes = digest.digest(rawToken.getBytes(StandardCharsets.UTF_8));

@@ -4,11 +4,11 @@ import com.leo.starterkit.auth.dto.LoginRequest;
 import com.leo.starterkit.auth.dto.LoginResponse;
 import com.leo.starterkit.auth.dto.RegisterReponse;
 import com.leo.starterkit.auth.dto.RegisterRequest;
+import com.leo.starterkit.exception.EmailAlreadyExistsException;
 import com.leo.starterkit.exception.UserAlreadyExistsException;
 import com.leo.starterkit.security.JWTService;
 import com.leo.starterkit.user.entity.Role;
 import com.leo.starterkit.user.entity.User;
-import com.leo.starterkit.user.repository.TokenRepo;
 import com.leo.starterkit.user.repository.UserRepo;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +28,6 @@ public class UserService {
     private static final Logger log = LoggerFactory.getLogger(UserService.class);
     private final UserRepo userRepo;
     private final JWTService jwtService;
-    private final TokenRepo tokenRepo;
     private final TokenService tokenService;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
     private final AuthenticationManager authenticationManager;
@@ -47,7 +46,7 @@ public class UserService {
                     "Registration failed: email already exists - email={}",
                     request.getEmail()
             );
-            throw new UserAlreadyExistsException("Email is already registered");
+            throw new EmailAlreadyExistsException("Email is already registered");
         }
 
         User user = User.builder()
@@ -58,12 +57,7 @@ public class UserService {
                 .enabled(true)
                 .build();
 
-        String accessToken = jwtService.generateAccessToken(user.getUsername());
-        String refreshToken = jwtService.generateRefreshToken(user.getUsername());
-
         User savedUser = userRepo.save(user);
-        tokenService.saveRefreshToken(savedUser, refreshToken);
-
         log.info(
                 "User registered successfully - userId={}, username={}",
                 savedUser.getId(),
@@ -73,11 +67,7 @@ public class UserService {
         return new RegisterReponse(
                 savedUser.getId(),
                 savedUser.getUsername(),
-                savedUser.getEmail(),
-                accessToken,
-                refreshToken,
-                "Bearer",
-                jwtService.extractAccessExpiration(accessToken).toInstant()// or however you're computing this
+                savedUser.getEmail()
         );
     }
 

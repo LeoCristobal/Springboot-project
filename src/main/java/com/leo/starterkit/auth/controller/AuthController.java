@@ -5,6 +5,7 @@ import com.leo.starterkit.auth.dto.LoginResponse;
 import com.leo.starterkit.auth.dto.RegisterReponse;
 import com.leo.starterkit.auth.dto.RegisterRequest;
 import com.leo.starterkit.auth.service.AuthService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -14,10 +15,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/auth")
+@RequestMapping("${application.auth-endpoint}")
 @RequiredArgsConstructor
 public class AuthController {
     private final AuthService authService;
+
 
     @PostMapping("/register")
     public ResponseEntity<RegisterReponse> register(@Valid @RequestBody RegisterRequest request) {
@@ -26,8 +28,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
         System.out.println("LOGIN ENDPOINT HIT");
-        return ResponseEntity.ok(authService.login(request));
+        return ResponseEntity.ok(authService.login(request, response));
     }
+
 }
