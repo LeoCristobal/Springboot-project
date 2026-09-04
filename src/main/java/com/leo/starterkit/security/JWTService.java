@@ -115,4 +115,9 @@ public class JWTService {
     public boolean isRefreshTokenExpired(String refreshToken) {
         return extractRefreshExpiration(refreshToken).before(new Date());
     }
+
+    public boolean isRefreshTokenValid(String refreshToken, String name) {
+        final String username = extractRefreshUsername(refreshToken);
+        return username.equals(name) && !isRefreshTokenExpired(refreshToken);
+    }
 }

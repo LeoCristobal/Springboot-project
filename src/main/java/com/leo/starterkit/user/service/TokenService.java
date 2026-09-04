@@ -49,6 +49,23 @@ public class TokenService {
         return token;
     }
 
+    public boolean validateRefreshTokenBoolean(String rawJwtRefreshToken) {
+        String hashed = hash(rawJwtRefreshToken);
+
+        Token token = tokenRepo.findByTokenHash(hashed)
+                .orElse(null);
+
+        if (token == null) {
+            return false;
+        }
+
+        if (token.isRevoked()) {
+            return false;
+        }
+
+        return !token.isExpired();
+    }
+
     public void revokeToken(Token token) {
         token.setRevokedAt(LocalDateTime.now());
         tokenRepo.save(token);

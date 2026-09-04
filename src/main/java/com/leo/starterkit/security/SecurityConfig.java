@@ -32,6 +32,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 endpoint + "/register",
                                 endpoint + "/login",
+                                endpoint + "/refresh-token",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html"

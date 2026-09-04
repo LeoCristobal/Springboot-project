@@ -5,6 +5,7 @@ import com.leo.starterkit.auth.dto.LoginResponse;
 import com.leo.starterkit.auth.dto.RegisterReponse;
 import com.leo.starterkit.auth.dto.RegisterRequest;
 import com.leo.starterkit.auth.service.AuthService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.io.IOException;
 
 @RestController
 @RequestMapping("${application.auth-endpoint}")
@@ -33,4 +36,8 @@ public class AuthController {
         return ResponseEntity.ok(authService.login(request, response));
     }
 
+    @PostMapping("/refresh-token")
+    public void refreshToken(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        authService.refreshToken(request, response);
+    }
 }
